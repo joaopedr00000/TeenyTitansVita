@@ -1,0 +1,10 @@
+{
+  "radical": {
+    "url": "https://github.com/xob0t/radical.git",
+    "commit": "034fb1d62d6c2940449c0c521c55862f0644258c",
+    "pipeline": 4,
+    "vita_target": 10
+  },
+  "unity_version": "2017.4.36f1",
+  "title_id": "TTNV00001"
+}
