@@ -1,0 +1,45 @@
+name: Vita lab (no game assets)
+on:
+  push:
+    paths:
+      - 'vita/**'
+      - '.github/workflows/vita-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s vita/tests -v
+      - run: python -m compileall -q vita
+      - run: bash -n vita/probe.sh
+  engine-probe:
+    needs: synthetic
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch pinned open-source runtime
+        run: |
+          git clone https://github.com/xob0t/radical.git "$RUNNER_TEMP/radical"
+          git -C "$RUNNER_TEMP/radical" checkout --detach "$(python -c 'import json;print(json.load(open("vita/dependencies.json"))["radical"]["commit"])')"
+      - name: Compile asset-free probe
+        run: bash vita/probe.sh "$RUNNER_TEMP/radical"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: radical-engine-probe-only
+          path: |
+            vita/work/probe/build.log
+            vita/work/probe/image-digests.json
+            vita/work/probe/radical-commit.txt
+            vita/work/probe/radical-engine-probe.vpk
+          if-no-files-found: warn
